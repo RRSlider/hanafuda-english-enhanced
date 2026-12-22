@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="68" height="34" viewBox="0 0 68 34">
+<defs><g id="fan" fill="none" stroke="#e7d6a1" stroke-width="1" stroke-opacity=".16"><path fill="#194344" d="M-34 0a34 34 0 0 1 68 0"/><path d="M-28 0a28 28 0 0 1 56 0M-22 0a22 22 0 0 1 44 0M-16 0a16 16 0 0 1 32 0M-10 0a10 10 0 0 1 20 0"/></g></defs>
+<use href="#fan" x="34" y="17"/><use href="#fan" y="34"/><use href="#fan" x="68" y="34"/><use href="#fan" x="34" y="51"/></svg>
