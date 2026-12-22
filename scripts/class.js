@@ -1,3 +1,4 @@
+// Local English edition, adapted from C-W-Z Hanafuda.
 /**
  * @title 花札Hanafuda
  * @author C-W-Z
@@ -10,8 +11,8 @@
 class Data {
     constructor() {
         this.init();
-        const obj = JSON.parse(localStorage.getItem('Data'));
-        if (obj && equalObjFormat(this, obj))
+        const obj = readSave('c-w-z.koi.en');
+        if (validProfile(this, obj))
             Object.assign(this, obj);
         else
             this.store();
@@ -53,7 +54,7 @@ class Data {
         this.animationTime = normalMoveTime;
         this.adjust_deck = true;
         this.yaku_score = [6, 10, 8, 7, 5, 5, 5, 5, 3, 3, 5, 5, 7, 5, 10, 5, 5, 5., 4, 1, 1, 1];
-        this.cpuLevel = 1; // AI策略等級 (0:會放水,1:隨機出牌,2:會根據牌的類型判斷價值,3:會判斷能組成役的特定牌更有價值,4:MCTS)
+        this.cpuLevel = 2; // AI策略等級 (0:會放水,1:隨機出牌,2:會根據牌的類型判斷價值,3:會判斷能組成役的特定牌更有價值,4:MCTS)
         this.MAXMONTH = 12; // 預設12月玩法 1/3/6/12ヶ月
         this.month_yaku = true; // 啟用月札 有効/無効
         this.first_change = false; // 親 雙方親輪流當親(順番)，否則贏家當下月親(勝者)
@@ -85,7 +86,7 @@ class Data {
     }
 
     store() {
-        localStorage.setItem('Data', JSON.stringify(this));
+        writeSave('c-w-z.koi.en', this);
     }
 }
 
@@ -241,29 +242,7 @@ class Button {
         this.vertical = false;
     }
 
-    draw() {
-        if (this.fillColor != '') {
-            context.fillStyle = this.fillColor;
-            context.beginPath();
-            context.roundRect(this.x * R, this.y * R, this.w * R, this.h * R, this.r * R);
-            context.fill();
-        }
-        if (this.fontsize > 0 || text != '') {
-            context.fillStyle = this.textColor;
-            context.font = this.fontsize * R + "px 'Yuji Syuku', sans-serif";
-            if (this.vertical)
-                for (let i = 0; i < this.text.length; i++)
-                    context.fillText(this.text[i], (this.x + this.w/2) * R, (this.y + this.h/2 + (i + 0.5 - this.text.length/2) * this.fontsize) * R);
-            else
-                context.fillText(this.text, (this.x + this.w/2) * R, (this.y + this.h/2) * R);
-        }
-        if (this.borderColor != '') {
-            context.lineWidth = 3 * R;
-            context.strokeStyle = this.borderColor;
-            context.roundRect(this.x * R, this.y * R, this.w * R, this.h * R, this.r * R);
-            context.stroke();
-        }
-    }
+    draw() { drawControl(this); }
 
     /**
      * @abstract 檢查滑鼠座標是否在此按鈕內

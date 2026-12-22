@@ -160,7 +160,7 @@ class Player {
 
         let rain = 0; // 雨
         let fog = 0; // 霧(桐上鳳凰)
-        let kiku = 0; // 菊上杯
+        if (data.kiku_dross && this.collect[2].includes(32)) dross++; // 菊上杯
         let matsukiribozu = 0; // 松桐坊主
         let sugawara = 0; // 表菅原
         let inoshikacho = 0; // 猪鹿蝶
@@ -191,9 +191,9 @@ class Player {
             }
 
         if (light              == 5 ) now_yaku[ 1] += 1; // 五光
-        if (light == 4 && rain == 0 ) now_yaku[ 2] += 1; // 四光
-        if (light == 4 && rain == 1 ) now_yaku[ 3] += 1; // 雨四光
-        if (light == 3 && rain == 0 ) now_yaku[ 4] += 1; // 三光
+        if (light - rain >= 4 ) now_yaku[ 2] += 1; // 四光
+        if (light >= 4 && rain == 1 ) now_yaku[ 3] += 1; // 雨四光
+        if (light - rain >= 3 ) now_yaku[ 4] += 1; // 三光
         if (data.matsukiribozu    && matsukiribozu                  == 3) now_yaku[ 5] += 1; // 松桐坊主
         if (data.sugawara         && sugawara                       == 3) now_yaku[ 6] += 1; // 表菅原
         if (data.flower_moon_sake && hanamideippai + tsukimideippai == 4) now_yaku[ 7] += 1; // 飲み
@@ -208,7 +208,7 @@ class Player {
         if (data.aotan            && aotan                          == 3) now_yaku[16] += 1; // 青短
         if (data.grass            && kusa                           == 3) now_yaku[17] += 1; // 草
         if (data.month_yaku       && getsusatsu                     == 4) now_yaku[18] += 1; // 月札
-        if (seed + Number(data.kiku_dross && kiku == 1) >=  5) now_yaku[19] += seed - 4; // タネ
+        if (seed >=  5) now_yaku[19] += seed - 4; // タネ
         if (ribbon                                      >=  5) now_yaku[20] += ribbon - 4; // 短冊
         if (dross                                       >= 10) now_yaku[21] += dross  - 9; // カス
 
@@ -322,7 +322,7 @@ class MCTSNode {
 function get_root_MCTS_state() {
     const plr = new Player(PLR);
     const cpu = new Player(CPU);
-    plr.hand = player[PLR].hand.slice();
+
     cpu.hand = player[CPU].hand.slice();
     for (let i = 0; i < 4; i++) {
         plr.collect[i] = player[PLR].collect[i].slice();
@@ -333,6 +333,14 @@ function get_root_MCTS_state() {
         if (c < 0) continue;
         f.push(c);
     }
+    if (prefs.fair) {
+        const seen = new Set([...cpu.hand, ...f, ...cpu.collect.flat(), ...plr.collect.flat()]);
+        const unknown = Array.from({length:48}, (_,i)=>i).filter(i=>!seen.has(i));
+        shuffle(unknown);
+        plr.hand = unknown.splice(0, player[PLR].hand.length);
+        return new MCTSState(CPU, unknown, f, plr, cpu);
+    }
+    plr.hand = player[PLR].hand.slice();
     return new MCTSState(CPU, deck.slice(), f, plr, cpu);
 }
 
@@ -468,7 +476,7 @@ function MCTS_rollout(leaf: MCTSNode, root: MCTSNode) {
 
 function MCTS_backpropogate(leaf: MCTSNode, winner: number, target = MCTSTarget.Win) {
     let node: MCTSNode | null = leaf;
-    const score = leaf.state.player[winner].score;
+    const score = winner < 0 ? 0 : leaf.state.player[winner].score;
     // const score = 1;
     while (node !== null)
     {

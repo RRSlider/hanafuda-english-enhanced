@@ -1,3 +1,4 @@
+// Local English edition, adapted from C-W-Z Hanafuda.
 function next_is_pair() {
     loop:
     for (let i = 0; i < deck.length; i++)
@@ -235,10 +236,10 @@ function reset_card_val() {
         card_val[i] = 1;
 
     if (data.month_yaku) {
-        card_val[game.month * 4] += 1;
-        card_val[game.month * 4 + 1] += 1;
-        card_val[game.month * 4 + 2] += 1;
-        card_val[game.month * 4 + 3] += 1;
+        card_val[(game.month - 1) * 4] += 1;
+        card_val[(game.month - 1) * 4 + 1] += 1;
+        card_val[(game.month - 1) * 4 + 2] += 1;
+        card_val[(game.month - 1) * 4 + 3] += 1;
     }
     card_val[8] += Number(data.flower_moon_sake) + Number(data.flower_sake) + Number(data.flower_moon_sake_accumulate) - Number(data.flower_moon_sake_bonus);
     card_val[28] += Number(data.flower_moon_sake) + Number(data.moon_sake) + Number(data.flower_moon_sake_accumulate) - Number(data.flower_moon_sake_bonus);

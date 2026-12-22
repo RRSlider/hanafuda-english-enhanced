@@ -1,3 +1,4 @@
+// Local English edition, adapted from C-W-Z Hanafuda.
 /**
  * @title 花札Hanafuda
  * @author C-W-Z
@@ -29,11 +30,11 @@ const DECK_P = {x: SCREEN_W / 2 - CARD_W / 2, y: SCREEN_H / 2 - CARD_H / 2};
 const card_type = [3,1,0,0, 2,1,0,0, 3,1,0,0, 2,1,0,0, 2,1,0,0, 2,1,0,0, 2,1,0,0, 3,2,0,0, 2,1,0,0, 2,1,0,0, 3,2,1,0, 3,0,0,0];
 // 役(yaku)
 // const yaku_score = [6, 10, 8, 7, 5, 5, 5, 5, 3, 3, 5, 5, 7, 5, 10, 5, 5, 5., 4, 1, 1, 1];
-const yaku_name  = ["親権","五光","四光","雨四光","三光","松桐坊主","表菅原","飲み","花見で一杯","月見で一杯","猪鹿蝶","五鳥","七短","六短","赤短・青短","赤短","青短","草","月札","タネ","短冊","カス"];
+const yaku_name  = ["Dealer’s privilege","Five brights","Four brights","Four brights with rain","Three brights","Pine, Paulownia and Moon","Pine, Plum and Cherry","Flower and moon viewing","Flower viewing","Moon viewing","Boar-Deer-Butterfly","Five birds","Seven ribbons","Six ribbons","Red and blue ribbons","Red poetry ribbons","Blue ribbons","Grass ribbons","Month set","Animals","Ribbons","Plain cards"];
 const YAKU_NUM = yaku_name.length;
-const tuki_name  = ["松","梅","桜","藤","菖蒲","牡丹","萩","芒","菊","紅葉","雨","桐"];
+const tuki_name = ["Pine", "Plum", "Cherry", "Wisteria", "Iris", "Peony", "Clover", "Grass", "Mum", "Maple", "Willow", "Paulownia"];
 // 數字
-const NUMBER = ["零", "一", "二", "三", "四", "五", "六", "七", "八", "九", "十", "十一", "十二"];
+const NUMBER = ["-", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const cardPlace = {
     deck: 0,
     field: 1,
@@ -102,7 +103,7 @@ let guess_text;
 let guess_result;
 const twinkleTime = 3; // twinkling time of smaller card
 const GUESS_WAIT = 1500; // ms
-let after_guess = new Function();
+let after_guess = (() => {});
 after_guess = null;
 
 /* animation */
@@ -110,9 +111,9 @@ let need_draw = true;
 let MOVE_TIME = normalMoveTime; // 牌移動的時間
 let FLIP_TIME = normalMoveTime * 2;
 let startTime = null;
-let time_func = new Function();
+let time_func = (() => {});
 time_func = null;
-let next_func = new Function();
+let next_func = (() => {});
 next_func = null;
 let movingCard;
 
@@ -126,6 +127,7 @@ let movingCard;
  */
 function draw_card(cardID, px, py, noticed = false, scaleX = 1) {
     context.drawImage(cardImg[cardID], (px + (1 - scaleX) * CARD_W / 2) * R, py * R, CARD_W * scaleX * R, CARD_H * R);
+    if (prefs.labels && cardID < 48 && scaleX === 1) monthLabel(cardID,px,py);
     if (noticed) {
         context.strokeStyle = noticeColor;
         context.lineWidth = 2 * R;
@@ -210,47 +212,14 @@ function shuffle(deck) {
 // cx, cy : 圖的中心點
 // angleInRadians : 角度
 function draw_rotate_card_large(ID, cx, cy, angleInRadians) {
-    //context.save();
+    context.save();
     context.translate(cx * R, cy * R);
     context.rotate(angleInRadians);
     context.drawImage(cardImg[ID], (-CARD_LARGE_W / 2) * R, (-CARD_LARGE_H / 2) * R, CARD_LARGE_W * R, CARD_LARGE_H * R);
     //context.rotate(-angleInRadians);
     //context.translate(-cx * R, -cy * R);
     //context.restore();
-    context.setTransform(1, 0, 0, 1, 0, 0);
-}
-
-function isArray(obj) {
-    if (typeof Array.isArray === "function")
-        return Array.isArray(obj); // 如果瀏覽器支援就用 isArray() 方法
-    else  // 否則就使用 toString 方法
-        return (Object.prototype.toString.call(obj) === "[object Array]");
-}
-
-function compareArrFormat(a, b) {
-    if (a.length != b.length)
-        return false;
-    for (let i = 0; i < a.length; i++) {
-        const ia = isArray(a[i]);
-        const ib = isArray(b[i]);
-        if (ia != ib)
-            return false;
-        if (ia && !compareArrFormat(a[i], b[i]))
-            return false
-    }
-    return true;
-}
-
-/* compare whether two objs have same format */
-function equalObjFormat(o1, o2) {
-    const a = Object.entries(o1);
-    const b = Object.entries(o2);
-    if (a.length != b.length)
-        return false;
-    for (let i = 0; i < a.length; i++)
-        if (a[i][0] != b[i][0])
-            return false;
-    return compareArrFormat(a, b)
+    context.restore();
 }
 
 function arr_remove(arr, item) {

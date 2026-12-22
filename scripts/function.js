@@ -1,3 +1,4 @@
+// Local English edition, adapted from C-W-Z Hanafuda.
 /**
  * @title 花札Hanafuda
  * @author C-W-Z
@@ -21,7 +22,7 @@ function start_guess() {
     guess_card[0].py = SCREEN_H/2-CARD_LARGE_H/2;
     guess_card[1].px = SCREEN_W/2 + CARD_LARGE_W;
     guess_card[1].py = SCREEN_H/2-CARD_LARGE_H/2;
-    guess_text = '札を一枚選んでください';
+    guess_text = 'Draw the earlier month to deal first.';
 
     canvas.onmousedown = guess_click_func;
 }
@@ -30,9 +31,10 @@ function draw_guess_card() {
     guess_card[0].draw_large();
     guess_card[1].draw_large();
 
-    context.fillStyle = 'black';
-    context.font = 36 * R + "px 'Yuji Syuku', sans-serif";
-    context.fillText(guess_text, (SCREEN_W/2) * R, (SCREEN_H/2 - CARD_LARGE_H/2 - 36) * R);
+    context.fillStyle = '#ffefc7';
+    context.font = 30 * R + "px 'IBM Plex Serif', sans-serif";
+    plaque(288,SCREEN_H/2-CARD_LARGE_H/2-68,624,62,'#112c31');
+    context.fillText(guess_text, (SCREEN_W/2) * R, (SCREEN_H/2 - CARD_LARGE_H/2 - 36) * R, 580*R);
 }
 
 function pointedGuessIndex() {
@@ -58,7 +60,7 @@ function guess_click_func(e) {
         need_draw = true;
         time_func = flip_guess_card(i);
         next_func = function (time) {
-            guess_text = (guess_result ? 'あなた' : '相手') + 'が親になりました';
+            guess_text = guess_result ? 'You deal first' : 'The computer deals first';
             
             next_func = function (time) {
                 endAnimation();
@@ -68,10 +70,10 @@ function guess_click_func(e) {
             }
 
             /* draw month under the two guess cards */
-            context.fillStyle = 'black';
-            context.font = 36 * R + "px 'Yuji Syuku', sans-serif";
-            context.fillText(NUMBER[Math.floor(guess_card[0].ID / 4)+1]+'月', (guess_card[0].px + CARD_LARGE_W/2) * R, (guess_card[0].py + CARD_LARGE_H + 36) * R);
-            context.fillText(NUMBER[Math.floor(guess_card[1].ID / 4)+1]+'月', (guess_card[1].px + CARD_LARGE_W/2) * R, (guess_card[1].py + CARD_LARGE_H + 36) * R);
+            context.fillStyle = '#ffefc7';
+            context.font = 30 * R + "px 'IBM Plex Serif', sans-serif";
+            context.fillText(NUMBER[Math.floor(guess_card[0].ID / 4)+1]+'', (guess_card[0].px + CARD_LARGE_W/2) * R, (guess_card[0].py + CARD_LARGE_H + 36) * R);
+            context.fillText(NUMBER[Math.floor(guess_card[1].ID / 4)+1]+'', (guess_card[1].px + CARD_LARGE_W/2) * R, (guess_card[1].py + CARD_LARGE_H + 36) * R);
 
             const smaller = (guess_card[0].ID < guess_card[1].ID) ? 0 : 1;
             if (time - startTime >= GUESS_WAIT) {
@@ -140,6 +142,7 @@ function start_month() {
     const winner = game.winner;
     game.reset_month();
     game.month++;
+    if (data.cpuLevel === 3) reset_card_val();
     if (!data.first_change && winner != -1)
         game.first = winner;
     else
@@ -247,22 +250,23 @@ function deal_step(cards, i) {
             const px = SCREEN_W / 2 + (CARD_W+CARD_GAP*2) * (i - HAND_NUM / 2) + CARD_GAP;
             const cx = SCREEN_W / 2 + (CARD_W+CARD_GAP*2) * (HAND_NUM / 2 - i - 1) + CARD_GAP;
             const dy = CARD_GAP;
+            next_func = deal_step(cards, i + 1);
             // to cpu hand
             step_move(cards[CPU + 1][i], (SCREEN_W-CARD_W)/2, (SCREEN_H-CARD_H)/2, cx, dy, false)(time);
             // to player hand
             step_move(cards[PLR + 1][i], (SCREEN_W-CARD_W)/2, (SCREEN_H-CARD_H)/2, px, SCREEN_H - (CARD_H+CARD_GAP*2) + dy, true)(time);
-            // 發下2張牌
-            next_func = deal_step(cards, i + 1);
+
         }
 
     return function(time) {
         for (let i = 0; i < HAND_NUM; i++) {
+            if (i === 0) next_func = after_deal(cards);
             const fx = Field.X(i + (FIELD_SPACE - HAND_NUM) / 2);
             const fy = Field.Y(i);
             // to field
             step_move(cards[0][i], (SCREEN_W-CARD_W)/2, (SCREEN_H-CARD_H)/2, fx, fy, true)(time);
         }
-        next_func = after_deal(cards);
+
     }
 }
 
@@ -335,6 +339,7 @@ function cpu_decide_koi() {
 
 /* 玩家出牌 */
 function player_play_card(playerID, handID, fieldID) {
+    sound("cards");
     if (playerID == PLR) {
         game.state = gameState.player_play_card;
         field.update_noticed(-1);
@@ -404,7 +409,7 @@ function after_play(playerID, handCardID, fieldCardID, fieldID = -1) {
 
 function draw_new_card(playerID) {
     // 調整牌差
-    if (data.adjust_deck) {
+    if (!prefs.fair && data.adjust_deck) {
         switch (data.cpuLevel) {
             case 0: adjust_deck_Lv0(playerID, 0); break;
             case 1: adjust_deck_Lv0(playerID, 2); break;
@@ -619,18 +624,12 @@ function draw_decide_koi() {
     // the size of panel of decide koi
     const w = koi_panel.w, h = koi_panel.h;
     // draw texts
-    context.fillStyle = 'white';
-    context.font = 32 * R + "px 'Yuji Syuku', sans-serif";
-    context.fillText("こいこいしますか？", (SCREEN_W/2) * R, (SCREEN_H/2 - h/4) * R);
-    context.font = 20 * R + "px 'Yuji Syuku', sans-serif";
-    let text;
-    if (data.koi_bonus)
-        text = `現在の獲得文数：${player[PLR].score}x${player[PLR].koi_time + player[CPU].koi_time + 1}文`;
-    else if (data.seven_bonus && player[PLR].score >= 7)
-        text = `現在の獲得文数：${player[PLR].score}x2文`;
-    else
-        text = `現在の獲得文数：${player[PLR].score}文`;
-    context.fillText(text, (SCREEN_W/2) * R, (SCREEN_H/2 - h/24) * R);
+    context.fillStyle = '#ffefcf';
+    context.font = 32 * R + "px 'IBM Plex Serif', sans-serif";
+    context.fillText("Call Koi-Koi or stop?", (SCREEN_W/2) * R, (SCREEN_H/2 - h/4) * R);
+    context.font = 20 * R + "px 'IBM Plex Serif', sans-serif";
+    const lines = riskLines();
+    lines.forEach((str,i)=>context.fillText(str, SCREEN_W/2*R, (SCREEN_H/2-19+i*29)*R));
 
     // draw buttons
     end_button.draw();
@@ -707,26 +706,26 @@ function draw_show_yaku() {
     else
         to_result_button.draw();
     // draw who win
-    context.fillStyle = 'white';
+    context.fillStyle = '#ffefcf';
     const fontsize = 32;
     const title_h = 100;
-    context.font = fontsize * R + "px 'Yuji Syuku', sans-serif";
+    context.font = fontsize * R + "px 'IBM Plex Serif', sans-serif";
     if (game.winner == -1) {
-        context.fillText('タイ', (SCREEN_W/2) * R, (py + title_h/2) * R);
+        context.fillText('Draw', (SCREEN_W/2) * R, (py + title_h/2) * R);
         return;
     }
-    const text = (game.winner == PLR) ? '勝利' : '敗北';
+    const text = (game.winner == PLR) ? 'You win' : 'Computer wins';
     context.fillText(text, (SCREEN_W/2) * R, (py + title_h/2) * R);
     // draw yaku
-    context.font = 20 * R + "px 'Yuji Syuku', sans-serif";
+    context.font = 20 * R + "px 'IBM Plex Serif', sans-serif";
     let count = 0;
     const max_show = (data.koi_bonus || (data.seven_bonus && player[game.winner].score >= 7)) ? 8 : 9;
     for (let i = 0; i < YAKU_NUM; i++)
         if (player[game.winner].yaku[i] > 0) {
             count++;
             if (count <= max_show) {
-                context.fillText(yaku_name[i], (SCREEN_W/2 - w/4) * R, (py + title_h/2 + fontsize + count * 24) * R);
-                context.fillText(`${player[game.winner].yaku[i] * data.yaku_score[i]}文`, (SCREEN_W/2 + w/4) * R, (py + title_h/2 + fontsize + count * 24) * R);
+                context.fillText(yaku_name[i], (SCREEN_W/2 - w/4) * R, (py + title_h/2 + fontsize + count * 24) * R, 178*R);
+                context.fillText(`${player[game.winner].yaku[i] * data.yaku_score[i]} pts`, (SCREEN_W/2 + w/4) * R, (py + title_h/2 + fontsize + count * 24) * R);
             } else if (count == max_show+1) {
                 context.fillText('···', (SCREEN_W/2 - w/4) * R, (py + title_h/2 + fontsize + count * 24) * R);
                 context.fillText('···', (SCREEN_W/2 + w/4) * R, (py + title_h/2 + fontsize + count * 24) * R);
@@ -734,27 +733,28 @@ function draw_show_yaku() {
         }
     if (data.koi_bonus) {
         // draw koi koi time
-        context.fillText(`こいこい${player[PLR].koi_time+player[CPU].koi_time}次`, (SCREEN_W/2 - w/4) * R, (py + h - title_h/2 - fontsize) * R);
+        context.fillText(`Koi-Koi calls  ${player[PLR].koi_time+player[CPU].koi_time}`, (SCREEN_W/2 - w/4) * R, (py + h - title_h/2 - fontsize) * R);
         context.fillText(`x${player[PLR].koi_time+player[CPU].koi_time+1}`, (SCREEN_W/2 + w/4) * R, (py + h - title_h/2 - fontsize) * R);
         // draw total score
-        context.fillText('合計', (SCREEN_W/2 - w/4) * R, (py + h - title_h/2) * R);
-        context.fillText(`${player[game.winner].score * (player[PLR].koi_time+player[CPU].koi_time+1)}文`, (SCREEN_W/2 + w/4) * R, (py + h - title_h/2) * R);
+        context.fillText('Total', (SCREEN_W/2 - w/4) * R, (py + h - title_h/2) * R);
+        context.fillText(`${player[game.winner].score * (player[PLR].koi_time+player[CPU].koi_time+1)} pts`, (SCREEN_W/2 + w/4) * R, (py + h - title_h/2) * R);
     } else if (data.seven_bonus && player[game.winner].score >= 7) {
         // draw koi koi time
-        context.fillText('7点倍', (SCREEN_W/2 - w/4) * R, (py + h - title_h/2 - fontsize) * R);
+        context.fillText('Double at 7+', (SCREEN_W/2 - w/4) * R, (py + h - title_h/2 - fontsize) * R);
         context.fillText(`x2`, (SCREEN_W/2 + w/4) * R, (py + h - title_h/2 - fontsize) * R);
         // draw total score
-        context.fillText('合計', (SCREEN_W/2 - w/4) * R, (py + h - title_h/2) * R);
-        context.fillText(`${player[game.winner].score * 2}文`, (SCREEN_W/2 + w/4) * R, (py + h - title_h/2) * R);
+        context.fillText('Total', (SCREEN_W/2 - w/4) * R, (py + h - title_h/2) * R);
+        context.fillText(`${player[game.winner].score * 2} pts`, (SCREEN_W/2 + w/4) * R, (py + h - title_h/2) * R);
     } else {
-        context.fillText('合計', (SCREEN_W/2 - w/4) * R, (py + h - title_h/2) * R);
-        context.fillText(`${player[game.winner].score}文`, (SCREEN_W/2 + w/4) * R, (py + h - title_h/2) * R);
+        context.fillText('Total', (SCREEN_W/2 - w/4) * R, (py + h - title_h/2) * R);
+        context.fillText(`${player[game.winner].score} pts`, (SCREEN_W/2 + w/4) * R, (py + h - title_h/2) * R);
     }
 
     need_draw = false;
 }
 
 function result_game() {
+    finishHistory();
     game.winner = (player[PLR].total_money > player[CPU].total_money) ? PLR : CPU;
     if (player[PLR].total_money == player[CPU].total_money) game.winner = -1;
     game.state = gameState.game_result;
@@ -786,28 +786,28 @@ function draw_game_result() {
     home_button.draw();
 
     // draw who win
-    context.fillStyle = 'white';
+    context.fillStyle = '#ffefcf';
     const fontsize = 32;
     const title_h = 100;
-    context.font = fontsize * R + "px 'Yuji Syuku', sans-serif";
-    let text = (game.winner == PLR) ? '勝利' : '敗北';
-    if (game.winner == -1) text = 'タイ';
+    context.font = fontsize * R + "px 'IBM Plex Serif', sans-serif";
+    let text = (game.winner == PLR) ? 'You win' : 'Computer wins';
+    if (game.winner == -1) text = 'Draw';
     context.fillText(text, (SCREEN_W/2) * R, (py + title_h/2) * R);
 
     // draw scores
-    context.font = 20 * R + "px 'Yuji Syuku', sans-serif";
-    context.fillText('あなた', (SCREEN_W/2) * R, (py + title_h) * R);
-    context.fillText('相手', (SCREEN_W/2 + w/4) * R, (py + title_h) * R);
+    context.font = 20 * R + "px 'IBM Plex Serif', sans-serif";
+    context.fillText('You', (SCREEN_W/2) * R, (py + title_h) * R);
+    context.fillText('CPU', (SCREEN_W/2 + w/4) * R, (py + title_h) * R);
     for (let i = 1; i <= data.MAXMONTH; i++) {
-        context.fillText(`${i}月`, (SCREEN_W/2 - w/4) * R, (py + title_h + i * 24) * R);
-        context.fillText((player[PLR].money[i-1] > 0) ? `${player[PLR].money[i-1]}文` : '-',
+        context.fillText(`${i}`, (SCREEN_W/2 - w/4) * R, (py + title_h + i * 24) * R);
+        context.fillText((player[PLR].money[i-1] > 0) ? `${player[PLR].money[i-1]} pts` : '-',
                          (SCREEN_W/2) * R, (py + title_h + i * 24) * R);
-        context.fillText((player[CPU].money[i-1] > 0) ? `${player[CPU].money[i-1]}文` : '-',
+        context.fillText((player[CPU].money[i-1] > 0) ? `${player[CPU].money[i-1]} pts` : '-',
                          (SCREEN_W/2 + w/4) * R, (py + title_h + i * 24) * R);
     }
-    context.fillText('合計', (SCREEN_W/2 - w/4) * R, (py + h - title_h/2) * R);
-    context.fillText(`${player[PLR].total_money}文`, (SCREEN_W/2) * R, (py + h - title_h/2) * R);
-    context.fillText(`${player[CPU].total_money}文`, (SCREEN_W/2 + w/4) * R, (py + h - title_h/2) * R);
+    context.fillText('Total', (SCREEN_W/2 - w/4) * R, (py + h - title_h/2) * R);
+    context.fillText(`${player[PLR].total_money} pts`, (SCREEN_W/2) * R, (py + h - title_h/2) * R);
+    context.fillText(`${player[CPU].total_money} pts`, (SCREEN_W/2 + w/4) * R, (py + h - title_h/2) * R);
 
     need_draw = false;
 }
@@ -868,17 +868,14 @@ const getJsonUpload = () =>
     new Promise(resolve => {
         const inputFileElement = document.createElement('input');
         inputFileElement.setAttribute('type', 'file');
-        inputFileElement.setAttribute('multiple', 'false');
         inputFileElement.setAttribute('accept', '.json');
 
         inputFileElement.addEventListener(
             'change',
             async (event) => {
                 const { files } = event.target;
-                if (!files)
-                    return;
-                const filePromises = [...files].map(file => file.text());
-                resolve(await Promise.all(filePromises));
+                if (!files?.length || files[0].size>1000000) return resolve([]);
+                try { resolve([await files[0].text()]); } catch { resolve([]); }
             },
             false,
         );
@@ -890,15 +887,23 @@ async function uploadData() {
     try {
         obj = JSON.parse(jsonFiles[0]);
     } catch (error) {
-        alert('This is not a JSON file');
+        alert('Choose a JSON save file.');
         return;
     }
-    if (equalObjFormat(data, obj)) {
+    if (validProfile(data, obj)) {
+        if (readSave(slot) && !confirm('Import and discard unfinished match?')) return;
+        writeSave(slot,null);
         Object.assign(data, obj);
+        MOVE_TIME=data.animationTime;
+        FLIP_TIME=2*MOVE_TIME;
+        animation_button.text = "Animation speed  ·  " + (MOVE_TIME===normalMoveTime?"Normal":"Fast");
+        need_draw=true;
+        set_rule_buttons();
+        need_draw=true;
         data.store();
-        alert('Upload Sucess');
+        alert('Import successful');
     } else {
-        alert('Data Format Error!');
+        alert('Invalid save file.');
     }
 }
 function downloadData() {
@@ -906,8 +911,14 @@ function downloadData() {
 }
 
 function deleteData() {
-    if (confirm("Are you sure to DELETE the Data?")) {
+    if (confirm("Delete all saved Koi-Koi scores and settings?")) {
+        for (const key of [slot,archive,optionsKey]) writeSave(key,null);
+        prefs = {...defaults};
         data.init();
+        MOVE_TIME=data.animationTime;
+        FLIP_TIME=2*MOVE_TIME;
+        animation_button.text = "Animation speed  ·  " + (MOVE_TIME===normalMoveTime?"Normal":"Fast");
+        need_draw=true;
         data.store();
         set_rule_buttons();
     }

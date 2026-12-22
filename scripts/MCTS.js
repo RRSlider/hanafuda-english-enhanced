@@ -1,3 +1,4 @@
+// Local English edition, adapted from C-W-Z Hanafuda.
 var MCTSPolicy = {
     MaxPlay: 0,
     WinRate: 0
@@ -141,7 +142,7 @@ var Player = /** @class */ (function () {
             now_yaku[i] = 0;
         var rain = 0; // 雨
         var fog = 0; // 霧(桐上鳳凰)
-        var kiku = 0; // 菊上杯
+        if (data.kiku_dross && this.collect[2].includes(32)) dross++; // 菊上杯
         var matsukiribozu = 0; // 松桐坊主
         var sugawara = 0; // 表菅原
         var inoshikacho = 0; // 猪鹿蝶
@@ -187,11 +188,11 @@ var Player = /** @class */ (function () {
         }
         if (light == 5)
             now_yaku[1] += 1; // 五光
-        if (light == 4 && rain == 0)
+        if (light - rain >= 4)
             now_yaku[2] += 1; // 四光
-        if (light == 4 && rain == 1)
+        if (light >= 4 && rain == 1)
             now_yaku[3] += 1; // 雨四光
-        if (light == 3 && rain == 0)
+        if (light - rain >= 3)
             now_yaku[4] += 1; // 三光
         if (data.matsukiribozu && matsukiribozu == 3)
             now_yaku[5] += 1; // 松桐坊主
@@ -221,7 +222,7 @@ var Player = /** @class */ (function () {
             now_yaku[17] += 1; // 草
         if (data.month_yaku && getsusatsu == 4)
             now_yaku[18] += 1; // 月札
-        if (seed + Number(data.kiku_dross && kiku == 1) >= 5)
+        if (seed >= 5)
             now_yaku[19] += seed - 4; // タネ
         if (ribbon >= 5)
             now_yaku[20] += ribbon - 4; // 短冊
@@ -321,7 +322,7 @@ var MCTSNode = /** @class */ (function () {
 function get_root_MCTS_state() {
     var plr = new Player(PLR);
     var cpu = new Player(CPU);
-    plr.hand = player[PLR].hand.slice();
+
     cpu.hand = player[CPU].hand.slice();
     for (var i = 0; i < 4; i++) {
         plr.collect[i] = player[PLR].collect[i].slice();
@@ -334,6 +335,14 @@ function get_root_MCTS_state() {
             continue;
         f.push(c);
     }
+    if (prefs.fair) {
+        const seen = new Set([...cpu.hand, ...f, ...cpu.collect.flat(), ...plr.collect.flat()]);
+        const unknown = Array.from({length:48}, (_,i)=>i).filter(i=>!seen.has(i));
+        shuffle(unknown);
+        plr.hand = unknown.splice(0, player[PLR].hand.length);
+        return new MCTSState(CPU, unknown, f, plr, cpu);
+    }
+    plr.hand = player[PLR].hand.slice();
     return new MCTSState(CPU, deck.slice(), f, plr, cpu);
 }
 function get_legal_moves(state) {
@@ -462,7 +471,7 @@ function MCTS_rollout(leaf, root) {
 function MCTS_backpropogate(leaf, winner, target) {
     if (target === void 0) { target = MCTSTarget.Win; }
     var node = leaf;
-    var score = leaf.state.player[winner].score;
+    var score = winner < 0 ? 0 : leaf.state.player[winner].score;
     // const score = 1;
     while (node !== null) {
         if ((node.state.playerID == 1 - winner && target == MCTSTarget.Win) ||

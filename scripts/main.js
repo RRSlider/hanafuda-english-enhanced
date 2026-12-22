@@ -1,3 +1,4 @@
+// Local English edition, adapted from C-W-Z Hanafuda.
 /**
  * @title 花札Hanafuda
  * @author C-W-Z
@@ -14,6 +15,7 @@ window.onload = function()
     canvas = document.getElementById('canvas');
     context = canvas.getContext('2d');
     resize_canvas();
+    window.addEventListener("resize", resize_canvas);
     // control settings
     canvas.onmousedown = click_func;
     canvas.onmousemove = updateMouseXY;
@@ -130,6 +132,7 @@ function click_func(event) {
 }
 
 function keydown_func(e) {
+    if (panel?.open || e.target?.matches?.("input,button")) return;
     const key = e.key;
     //console.log(key);
     switch (key) {
@@ -151,16 +154,18 @@ function keydown_func(e) {
     }
 }
 
-const margin = 1;
-/* resize canvas */
+let padX=0, padY=0;
 function resize_canvas() {
-    R = window.devicePixelRatio;
-    canvas.width = SCREEN_W * R;
-    canvas.height = SCREEN_H * R;
-    // auto adaptive size by height/weight
-    scaleRate = Math.min((self.innerHeight - margin * 2) / SCREEN_H, (self.innerWidth - margin * 2) / SCREEN_W);
-    canvas.style.width = SCREEN_W * scaleRate + 'px';
-    canvas.style.height = SCREEN_H * scaleRate + 'px';
+    const w=canvas.clientWidth||innerWidth,h=canvas.clientHeight||innerHeight;
+    if(!w || !h)return;
+    const density=Math.min(devicePixelRatio, Math.sqrt(5000000/(w*h)));
+    scaleRate=Math.min(w/SCREEN_W,h/SCREEN_H);
+    R=density*scaleRate;
+    padX=(w-SCREEN_W*scaleRate)/2;
+    padY=(h-SCREEN_H*scaleRate)/2;
+    canvas.width=Math.round(w*density);
+    canvas.height=Math.round(h*density);
+    context.translate(padX*density,padY*density);
     // fix text position
     context.textAlign = "center";
     context.textBaseline = 'middle';
@@ -171,8 +176,8 @@ function resize_canvas() {
 function updateMouseXY(event) {
     let rect = event.target.getBoundingClientRect();
     if (scaleRate > 0) {
-        mouse.x = (event.clientX - rect.left) / scaleRate;
-        mouse.y = (event.clientY - rect.top ) / scaleRate;
+        mouse.x = (event.clientX - rect.left-padX) / scaleRate;
+        mouse.y = (event.clientY - rect.top-padY) / scaleRate;
     }
     //console.log(mouse);
 }
@@ -181,7 +186,8 @@ function redraw_canvas() {
     if (!UI_created) return;
 
     // 清除整個canvas畫面
-    context.clearRect(0, 0, context.canvas.width, context.canvas.height);
+    context.save(); context.resetTransform();
+    context.clearRect(0, 0, canvas.width, canvas.height); context.restore();
 
     // 重畫整個畫面
     if (guessing)
@@ -202,6 +208,7 @@ function animate(time) {
     if (need_draw)
         redraw_canvas();
 
+    updateEdition();
     requestAnimationFrame(animate);
 }
 
@@ -271,30 +278,30 @@ function draw_gaming() {
 
     /* draw the information of this game */
 
-    context.font = FONT_SIZE * R + "px 'Yuji Syuku', sans-serif";
+    context.font = FONT_SIZE * R + "px 'IBM Plex Serif', sans-serif";
     // 幾月
     if (data.month_yaku)
-        month_panel.text = `${NUMBER[game.month]}月` + ` ${tuki_name[game.month-1]}`;
+        month_panel.text = `${NUMBER[game.month]}`;
     else
-        month_panel.text = `${NUMBER[game.month]}月`;
+        month_panel.text = `${NUMBER[game.month]}`;
     month_panel.draw();
 
     // 親
     const circleY = (game.first == CPU) ? 30 : SCREEN_H - 30;
     context.beginPath();
     context.arc((SCREEN_W - 30) * R, circleY * R, 15 * R, 0, 2 * Math.PI);
-    context.fillStyle = 'white';
+    context.fillStyle = '#fff1ca';
     context.fill();
-    context.strokeStyle = 'black';
+    context.strokeStyle = '#a43323';
     context.lineWidth = 3 * R;
     context.stroke();
     context.fillStyle = 'black';
-    context.font = FONT_SIZE * R + "px 'Yuji Syuku', sans-serif";
-    context.fillText("親", (SCREEN_W - 30) * R, circleY * R);
+    context.font = FONT_SIZE * R + "px 'IBM Plex Serif', sans-serif";
+    context.fillText("D", (SCREEN_W - 30) * R, circleY * R);
 
     // 文
-    score_panel[PLR].text = `${player[PLR].total_money}文`;
-    score_panel[CPU].text = `${player[CPU].total_money}文`;
+    score_panel[PLR].text = `${player[PLR].total_money} pts`;
+    score_panel[CPU].text = `${player[CPU].total_money} pts`;
     score_panel[PLR].draw();
     score_panel[CPU].draw();
 
@@ -307,7 +314,7 @@ function draw_gaming() {
             banner.draw();
             break;
         case gameState.koikoi_animation:
-            banner.text = 'こいこい';
+            banner.text = 'Koi-Koi';
             banner.draw();
             break;
         case gameState.month_end:
@@ -336,10 +343,15 @@ function init_game() {
 }
 
 /* init new game */
-function start_game() {
+function start_game(resuming = false) {
+    if (resuming !== true) {
+        if (readSave(slot) && !confirm('Replace your unfinished match?')) return;
+        writeSave(slot,null);
+        rounds = [];
+    }
     canvas.onmousemove = updateMouseXY;
     // store data
-    data.store();
+    if (resuming !== true) data.store();
 
     // init all cards
     card = new Array(CARD_NUM);
@@ -366,10 +378,8 @@ function start_game() {
 
     game.reset_game();
 
-    if (data.cpuLevel == 3)
-        reset_card_val();
 
-    // update data
+    if (resuming === true) return;
     data.battleTime++;
 
     // 決定親權 (0:player, 1:cpu)
