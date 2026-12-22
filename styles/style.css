@@ -29,3 +29,32 @@ canvas {
 	background-repeat: repeat;
     border-radius: 5px;
 }
+/* Continuous indigo wave cloth fills any window shape. */
+html, body { overflow:hidden; background:#13363a; }
+canvas {
+    width:100vw; height:100vh; border-radius:0;
+    background: radial-gradient(ellipse at 50% 40%,#35736a33,#04171977),
+        url('../imgs/waves.svg') center / 68px 34px repeat, #194344;
+}
+
+canvas {height:calc(100dvh - 44px)}
+nav,dialog {color:#fff1cf;background:#102e30;font:17px Georgia,serif}
+nav {box-sizing:border-box;height:44px;display:flex;align-items:center;gap:6px;padding:0 1vw;border-bottom:1px solid #b19155;overflow-x:auto}
+button {font:inherit;color:inherit;cursor:pointer;background:#204748;border:1px solid #b19155;border-radius:6px;padding:6px 12px}
+button:hover,button:focus-visible,summary:focus-visible {background:#81352b;outline:2px solid #ffd389}
+#resume {background:#83382e}
+#status {margin-left:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+dialog {width:min(800px,85vw);max-height:78dvh;border:2px solid #d1ad6e;border-radius:12px;padding:24px;line-height:1.5}
+dialog::backdrop {background:#041918b8}
+dialog form {float:right;position:sticky;top:0}
+dialog h2,dialog h3 {color:#ffda94;margin:0 0 10px}
+dialog h3 {font-size:18px}
+dialog label,details {display:block;padding:12px 0;border-bottom:1px solid #52716b}
+summary,input {cursor:pointer}
+input {float:right;accent-color:#d9ad61}
+input[type=checkbox] {width:20px;height:20px}
+#content button {margin:4px}
+.sets {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(285px,100%),1fr));gap:12px}
+.sets section {padding:12px;background:#1b4040;border-radius:8px}
+.sets img {width:48px;margin:2px}
+@media(max-width:570px){nav button{font-size:14px;padding:6px}#status{position:absolute;clip-path:inset(100%)}}
