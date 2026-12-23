@@ -3,6 +3,10 @@ let seed=42; Math.random=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/2*
 window.onload()
 const profile=JSON.parse(JSON.stringify(data));
 check(validProfile(data,profile) && !validProfile(data,{...profile,cpuLevel:99}) && !validProfile(data,{...profile,yaku_score:[]}),"profile validation")
+writeSave(slot,{data:profile});
+resumeMatch();
+check(game.state===0,'incomplete save changed the game');
+writeSave(slot,null);
 function points(ids){const p=new Player(0);for(const id of ids)p.collect[card_type[id]].push(id);p.check_yaku();return p.score}
 const cup=[2,3,6,7,10,11,14,15,18,32],lights=[0,8,28,44];
 check(points(cup)===0 && points(lights)===8,"standard scoring");
@@ -28,6 +32,12 @@ async function match(level,months,adjust,n){
   animate(tick());await Promise.resolve();await Promise.resolve()
   if(guessing||time_func||pending()) continue
   updateEdition()
+  if ([103,106,108,112].includes(game.state)) {
+    const saved=readSave(slot)
+    check(validTurn(saved),'invalid checkpoint '+game.state)
+    saved.card.pop()
+    check(!validTurn(saved),'missing card accepted')
+  }
   let p=player[0]
   switch(game.state){
    case gameState.player_select_hand:{

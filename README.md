@@ -23,7 +23,7 @@ Extract the complete folder and open `index.html` in a modern browser. No server
 - Choose Play to set the rules and difficulty. Tutor aims to help you, Casual uses simple moves, Tactical values card types, Strategic weighs combinations and Expert searches simulated games.
 - Fair play is on by default. The search AI samples unseen cards and the game keeps the shuffled draw order after a legal deal. Turn off Fair play in Options for Classic mode, which permits hidden information and optional draw adjustments.
 - Press **G** for the illustrated guide or **A** to access actions with Tab and Enter. Escape closes a panel. Options includes month labels and separate card and round volumes.
-- The stop prompt shows the points at risk. Resume restores the latest saved decision or round end. History keeps 30 completed matches with round calculations. JSON export covers statistics and rules only.
+- The stop prompt shows the points at risk. Incomplete saves are rejected before they can change the live match. Resume restores the latest saved decision or round end. History keeps 30 completed matches with round calculations. JSON export covers statistics and rules only.
 
 ## Changes and checks
 

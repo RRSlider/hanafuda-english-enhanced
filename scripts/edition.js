@@ -49,9 +49,40 @@ function finishHistory() {
     writeSave(archive,[entry,...(readSave(archive)||[])].slice(0,30));
     writeSave(slot,null);
 }
+// Check the entire snapshot before changing any live game objects.
+function validTurn(s) {
+    const list = (a,n) => Array.isArray(a) && a.length===n;
+    const id = n => Number.isInteger(n) && n>=0 && n<48;
+    const counts = a => a.every(n=>Number.isSafeInteger(n) && n>=0);
+    const g=s?.game;
+    if (!g || ![103,106,108,112].includes(g.state) || !validProfile(data,s.data)
+        || !Number.isInteger(g.month) || g.month<1 || g.month>s.data.MAXMONTH
+        || ![0,1].includes(g.first) || !Number.isInteger(g.round)
+        || typeof s.fair!=='boolean' || !Array.isArray(s.rounds)
+        || !s.rounds.every(x=>typeof x==='string') || !Array.isArray(s.movingCard)
+        || !list(s.card,48) || !s.card.every((c,i)=>c?.ID===i &&
+            [c.px,c.py,c.scaleX,c.place].every(Number.isFinite))
+        || !list(s.field?.card,12) || !s.field.card.every(x=>x===-1 || id(x))
+        || !Array.isArray(s.deck) || !list(s.player,2)) return false;
+    const ids=[...s.deck,...s.field.card.filter(id)];
+    for (const [i,p] of s.player.entries()) {
+        if (p?.ID!==i || !Array.isArray(p.hand) || p.hand.length>8
+            || !list(p.collect,4) || !p.collect.every(Array.isArray)
+            || !list(p.money,12) || !counts(p.money) || !list(p.yaku,s.data.yaku_score.length)
+            || !counts(p.yaku) || !Array.isArray(p.new_yaku) || !Array.isArray(p.noticed)
+            || !counts([p.score,p.total_money,p.koi_time])) return false;
+        ids.push(...p.hand,...p.collect.flat());
+    }
+    if (g.state===106 && ids.length===47) ids.push(s.player[0].draw_cardID);
+    return ids.length===48 && ids.every(id) && new Set(ids).size===48;
+}
 function resumeMatch() {
     const s = readSave(slot);
-    if (!s || game.state!==0 || !validProfile(data,s.data)) return;
+    if (game.state!==0) return;
+    if (!validTurn(s)) {
+        if (ui) element('status').textContent='Incomplete save. Start a new game to replace it.';
+        return;
+    }
     Object.assign(data,s.data);
     prefs.fair=s.fair;
     MOVE_TIME=data.animationTime;
