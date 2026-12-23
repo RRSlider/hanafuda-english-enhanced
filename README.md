@@ -2,7 +2,21 @@
 
 An **AI-assisted** English adaptation of [C-W-Z’s Hanafuda Koi-Koi](https://github.com/C-W-Z/hanafuda). The translation, interface changes, gameplay fixes and automated tests were developed with OpenAI Codex. Credit for the original game goes to C-W-Z.
 
-## Play offline
+| [Original Japanese game](https://github.com/c-w-z/hanafuda/tree/b16a9eb804a9e429904a6d60c7e3146c24127aa2) | English Enhanced |
+| --- | --- |
+| ![Japanese title menu with gold waves](docs/hana.png) | ![English title menu with teal waves and guide controls](docs/english.png) |
+
+Both screens were captured at 1200 × 675. The English edition adds an illustrated guide, keyboard actions and a visible Fair play indicator. The layout scales to the browser window.
+
+## Install
+
+[Download the Linux or Windows archive](https://github.com/RRSlider/hanafuda-english-enhanced/releases/latest) and extract it completely. Open the Hanafuda folder.
+
+- **Linux** — Run `sh install.sh` for an applications menu entry. The shortcut uses xdg-open.
+- **Windows** — Double-click `Install.cmd` for a Start menu shortcut.
+- **Portable** — Open `game/index.html` directly from the release folder.
+
+## Play offline from source
 
 Extract the complete folder and open `index.html` in a modern browser. No server, account or build step is required. Keep the same browser profile and path for local saves. Private browsing or storage restrictions may prevent saving.
 
