@@ -1,7 +1,7 @@
 // AI-assisted changes to C-W-Z's Hanafuda. All edition data stays local.
 const levels = ['Tutor','Casual','Tactical','Strategic','Expert'];
 const slot = 'koi.turn.v1', archive = 'koi.history.v1', optionsKey = 'koi.options.v1';
-const defaults = {fair:true, labels:false, cards:25, wins:20};
+const defaults = {seasonal:true, drift:true, fair:true, labels:false, cards:25, wins:20};
 const ui = typeof document.createElement === 'function';
 const element = id => document.getElementById(id);
 const panel = ui ? element('panel') : null;
@@ -116,6 +116,7 @@ function updateEdition() {
         writeSave(slot,{game,field,card,deck,player,movingCard,data,rounds,fair:prefs.fair});
     }
     if (!ui) return;
+    dressTable();
     element('resume').hidden=game.state!==0 || !readSave(slot);
     element('status').textContent=storageFailed?'Saving unavailable':({
         103:'Choose a card',104:'Choose a target',106:'Match your draw',108:game.state===108 && riskLines().join(' '),
@@ -200,7 +201,7 @@ function historyView() {
 }
 function optionsView() {
     show('Table options');
-    for (const [key,label] of Object.entries({fair:'Fair play',labels:'Month labels',cards:'Card volume',wins:'Round chime volume'})) {
+    for (const [key,label] of Object.entries({seasonal:'Seasonal table',drift:'Drifting petals and lights',fair:'Fair play',labels:'Month labels',cards:'Card volume',wins:'Round chime volume'})) {
         const row=add('label',label);
         const input=add('input','',row);
         const toggle=typeof defaults[key]==='boolean';
@@ -219,6 +220,7 @@ function optionsView() {
     }
     add('p','Fair play keeps the shuffled draw order and hides your hand from the search AI. Turn it off before a match for Classic mode, which allows the AI to see hidden cards and enables the draw adjustment rule.');
     add('p','Press A for available actions, G for scoring, and Escape to close a panel. Use Tab and Enter to choose an action.');
+    add('p','Standard controller · A opens Actions or confirms, B closes, Y opens the guide, Start opens Options. Use the D-pad or left stick to move and adjust volume. Shoulder buttons scroll long guides.');
 }
 function tableClick(x,y) {
     const rect=canvas.getBoundingClientRect();
@@ -235,7 +237,10 @@ function actions() {
     if (time_func) return add('p','Animation in progress. Press A again after it finishes.');
     if (guessing) {
         guess_card.forEach((c,i)=>action(i?'Right card':'Left card',()=>tableClick(c.px+20,c.py+30)));
-    } else if (!s) title_button.forEach(b=>button(b));
+    } else if (!s) {
+        if (readSave(slot)) action('Resume',resumeMatch);
+        title_button.forEach(b=>button(b));
+    }
     else if (s<100) {
         if (s===1) {
             button(start_button,'Start match');

@@ -25,8 +25,9 @@
     <link rel="stylesheet" type="text/css" href="styles/style.css">
 </head>
 <body>
-    <nav aria-label="Table tools"><button id="resume" hidden>Resume</button><button id="guide">Guide</button><button id="historyBtn">History</button><button id="options">Options</button><button id="actions">Actions</button><span id="status" role="status"></span></nav>
+    <nav aria-label="Table tools"><button id="resume" hidden>Resume</button><button id="guide">Guide</button><button id="historyBtn">History</button><button id="options">Options</button><button id="actions">Actions</button><span id="flower"></span><span id="status" role="status"></span></nav>
     <dialog id="panel" aria-labelledby="heading"><form method="dialog"><button>Close</button></form><h2 id="heading"></h2><div id="content"></div></dialog>
+    <div id="cloth" aria-hidden="true" data-season="classic"></div>
     <canvas lang="en" id="canvas"></canvas>
 
     <!-- Scripts -->
@@ -39,5 +40,7 @@
     <script src="scripts/function.js" defer></script>
     <script src="scripts/AI.js" defer></script>
     <script src="scripts/edition.js" defer></script>
+    <script src="scripts/seasons.js" defer></script>
+    <script src="scripts/controller.js" defer></script>
 </body>
 </html>

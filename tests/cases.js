@@ -65,3 +65,9 @@ async function match(level,months,adjust,n){
 }
 (async()=>{for(let l of processArgs.map(Number))for(let [m,a,n] of [[1,true,12],[3,false,35],[6,true,63],[12,true,101],[12,false,202]])log((await match(l,m,a,n)).join(','))
 })()
+check(Array.from({length:12},(_,i)=>seasonFor(i+1,true)).join(' ')==='winter spring spring spring summer summer summer autumn autumn autumn winter winter','season boundaries')
+for (const [k,index] of [0,1,2,3,9,12,13,14,15,4,5].entries()) {
+ const pad={buttons:Array.from({length:16},(_,i)=>({pressed:i===index})),axes:[0,0]};
+ check(padButtons(pad).findIndex(Boolean)===k,'controller button '+index)
+}
+check(padButtons({buttons:[],axes:[0,-1]})[5],'stick up')

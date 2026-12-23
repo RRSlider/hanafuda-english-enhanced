@@ -4,9 +4,17 @@ An **AI-assisted** English adaptation of [C-W-Z’s Hanafuda Koi-Koi](https://gi
 
 | [Original Japanese game](https://github.com/c-w-z/hanafuda/tree/b16a9eb804a9e429904a6d60c7e3146c24127aa2) | English Enhanced |
 | --- | --- |
-| ![Japanese title menu with gold waves](docs/hana.png) | ![English title menu with teal waves and guide controls](docs/english.png) |
+| ![Japanese title menu with gold waves](docs/hana.png) | ![English title menu with cherry blossoms and guide controls](docs/english.png) |
 
 Both screens were captured at 1200 × 675. The English edition adds an illustrated guide, keyboard actions and a visible Fair play indicator. The layout scales to the browser window.
+
+## Seasonal tables and controller play
+
+![January game on the winter cloth](docs/winter.png)
+
+Each round follows the Hanafuda calendar. The cloth changes between plum and cherry blossoms, summer foliage, maple leaves and snow. The top bar names the month’s plant. In Options, switch off Seasonal table for the teal waves or disable drifting accents separately. System reduced motion also hides the drifting effects.
+
+For a standard browser gamepad, press a button to connect, then **A** for Actions or confirmation. Use the D-pad or left stick to select a choice, **B** to close, **Y** to open the guide, **Start** for Options and the shoulder buttons to scroll. Browser gamepad support varies. Keyboard and mouse remain available.
 
 ## Install
 
